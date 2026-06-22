@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ayyburd Explorer</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+}
+#info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(0,0,0,.6);
+  color: white;
+  padding: 10px;
+  font-family: Arial;
+}
+</style>
+</head>
+<body>
+
+<div id="info">
+Ayyburd Explorer<br>
+WASD = Move
+</div>
+
+<script type="module">
+
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+5000
+);
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff,2);
+light.position.set(100,200,100);
+scene.add(light);
+
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(2000,2000),
+new THREE.MeshStandardMaterial({
+color:0x4f8f4f
+})
+);
+
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+function city(x,z,color=0xaa0000){
+const box = new THREE.Mesh(
+new THREE.BoxGeometry(20,20,20),
+new THREE.MeshStandardMaterial({color})
+);
+
+box.position.set(x,10,z);
+scene.add(box);
+}
+
+city(0,0);
+city(400,-200);
+city(250,500);
+
+camera.position.set(0,50,200);
+
+const keys = {};
+
+window.addEventListener("keydown",
+e=>keys[e.key.toLowerCase()]=true);
+
+window.addEventListener("keyup",
+e=>keys[e.key.toLowerCase()]=false);
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+if(keys.w) camera.position.z -= 2;
+if(keys.s) camera.position.z += 2;
+if(keys.a) camera.position.x -= 2;
+if(keys.d) camera.position.x += 2;
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
